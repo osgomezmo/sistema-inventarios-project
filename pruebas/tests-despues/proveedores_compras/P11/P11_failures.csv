@@ -1,0 +1,2 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+POST,P11 POST /ordenes-compra,"CatchResponseError('Se esperaba HTTP 201, llego 0: ')",1,2026-12-12T10:02:01Z,2026-12-12T10:02:01Z

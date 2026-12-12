@@ -1,0 +1,2 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,C2 GET /api/reportes/valorizacion [JSON],HTTPError('503 Server Error: Service Unavailable for url: C2 GET /api/reportes/valorizacion [JSON]'),220,2026-12-12T05:45:44Z,2026-12-12T05:45:59Z

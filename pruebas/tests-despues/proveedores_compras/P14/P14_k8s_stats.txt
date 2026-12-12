@@ -1,0 +1,189 @@
+=== SNAPSHOT #1 (+90s) 2026-12-12T05:17:09-05:00 ===
+-- kubectl top nodes --
+NAME       CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+minikube   2206m        27%      3380Mi          47%
+
+-- kubectl top pods -n sistema-inventarios --
+NAME                                        CPU(cores)   MEMORY(bytes)   
+api-gateway-5886464d8f-vsbxc                2m           64Mi            
+api-gateway-5886464d8f-xwxmm                2m           67Mi            
+compras-mysql-646cf964dc-zn5g6              156m         230Mi           
+front-end-6bb47868f5-c6gjt                  1m           7Mi             
+front-end-6bb47868f5-pjflq                  1m           7Mi             
+gateway-mysql-6ccf84795d-zqtlg              9m           256Mi           
+inventario-mysql-6bc484745f-kh2bn           9m           249Mi           
+ms-compras-58797dc664-h7vmq                 182m         98Mi            
+ms-compras-58797dc664-kwv9m                 152m         99Mi            
+ms-inventario-5748bfdd5b-7qrnh              1m           52Mi            
+ms-inventario-5748bfdd5b-qwxrd              1m           52Mi            
+ms-inventario-consumidor-77d8f8bd7c-nfrhn   36m          33Mi            
+ms-notificaciones-5dcf9f598b-g6ptt          1m           35Mi            
+ms-productos-f8cbf5666-5hlcd                169m         46Mi            
+ms-productos-f8cbf5666-9vmb9                180m         51Mi            
+ms-proveedores-6b66b7777d-l9mzj             8m           49Mi            
+ms-proveedores-6b66b7777d-zjrlw             5m           41Mi            
+ms-reportes-6cc9875889-gq5q8                1m           58Mi            
+ms-reportes-6cc9875889-v5dd9                1m           59Mi            
+ms-reportes-consumidor-c9464899b-f9wlb      283m         41Mi            
+productos-mysql-58559b8f59-fh68r            112m         187Mi           
+proveedores-mysql-7f5c748747-zrgjv          13m          234Mi           
+rabbitmq-9644bf854-n2khm                    366m         148Mi           
+reportes-mysql-5c7c594549-kv5mp             121m         195Mi
+
+-- docker stats minikube --
+NAME       CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           PIDS
+minikube   471.51%   3.307GiB / 4.5GiB   73.49%    1.43GB / 4.79GB   1019
+
+-- kubectl get pods -n sistema-inventarios -o wide --
+NAME                                        READY   STATUS    RESTARTS   AGE    IP            NODE       NOMINATED NODE   READINESS GATES
+api-gateway-5886464d8f-vsbxc                1/1     Running   0          5h2m   10.244.0.80   minikube   <none>           <none>
+api-gateway-5886464d8f-xwxmm                1/1     Running   0          5h2m   10.244.0.73   minikube   <none>           <none>
+compras-mysql-646cf964dc-zn5g6              1/1     Running   0          5h2m   10.244.0.78   minikube   <none>           <none>
+front-end-6bb47868f5-c6gjt                  1/1     Running   0          5h2m   10.244.0.74   minikube   <none>           <none>
+front-end-6bb47868f5-pjflq                  1/1     Running   0          5h2m   10.244.0.79   minikube   <none>           <none>
+gateway-mysql-6ccf84795d-zqtlg              1/1     Running   0          5h2m   10.244.0.63   minikube   <none>           <none>
+inventario-mysql-6bc484745f-kh2bn           1/1     Running   0          5h2m   10.244.0.70   minikube   <none>           <none>
+ms-compras-58797dc664-h7vmq                 1/1     Running   0          5h2m   10.244.0.83   minikube   <none>           <none>
+ms-compras-58797dc664-kwv9m                 1/1     Running   0          5h2m   10.244.0.69   minikube   <none>           <none>
+ms-inventario-5748bfdd5b-7qrnh              1/1     Running   0          5h2m   10.244.0.82   minikube   <none>           <none>
+ms-inventario-5748bfdd5b-qwxrd              1/1     Running   0          5h2m   10.244.0.67   minikube   <none>           <none>
+ms-inventario-consumidor-77d8f8bd7c-nfrhn   1/1     Running   0          5h2m   10.244.0.68   minikube   <none>           <none>
+ms-notificaciones-5dcf9f598b-g6ptt          1/1     Running   0          5h2m   10.244.0.75   minikube   <none>           <none>
+ms-productos-f8cbf5666-5hlcd                1/1     Running   0          5h2m   10.244.0.81   minikube   <none>           <none>
+ms-productos-f8cbf5666-9vmb9                1/1     Running   0          5h2m   10.244.0.65   minikube   <none>           <none>
+ms-proveedores-6b66b7777d-l9mzj             1/1     Running   0          5h2m   10.244.0.66   minikube   <none>           <none>
+ms-proveedores-6b66b7777d-zjrlw             1/1     Running   0          5h2m   10.244.0.84   minikube   <none>           <none>
+ms-reportes-6cc9875889-gq5q8                1/1     Running   0          5h2m   10.244.0.85   minikube   <none>           <none>
+ms-reportes-6cc9875889-v5dd9                1/1     Running   0          5h2m   10.244.0.71   minikube   <none>           <none>
+ms-reportes-consumidor-c9464899b-f9wlb      1/1     Running   0          5h2m   10.244.0.72   minikube   <none>           <none>
+productos-mysql-58559b8f59-fh68r            1/1     Running   0          5h2m   10.244.0.64   minikube   <none>           <none>
+proveedores-mysql-7f5c748747-zrgjv          1/1     Running   0          5h2m   10.244.0.77   minikube   <none>           <none>
+rabbitmq-9644bf854-n2khm                    1/1     Running   0          5h2m   10.244.0.62   minikube   <none>           <none>
+reportes-mysql-5c7c594549-kv5mp             1/1     Running   0          5h2m   10.244.0.76   minikube   <none>           <none>
+
+=== SNAPSHOT #2 (+210s) 2026-12-12T05:19:09-05:00 ===
+-- kubectl top nodes --
+NAME       CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+minikube   4135m        51%      3406Mi          47%
+
+-- kubectl top pods -n sistema-inventarios --
+NAME                                        CPU(cores)   MEMORY(bytes)   
+api-gateway-5886464d8f-vsbxc                3m           64Mi            
+api-gateway-5886464d8f-xwxmm                3m           67Mi            
+compras-mysql-646cf964dc-zn5g6              543m         233Mi           
+front-end-6bb47868f5-c6gjt                  1m           7Mi             
+front-end-6bb47868f5-pjflq                  1m           7Mi             
+gateway-mysql-6ccf84795d-zqtlg              11m          256Mi           
+inventario-mysql-6bc484745f-kh2bn           10m          249Mi           
+ms-compras-58797dc664-h7vmq                 641m         98Mi            
+ms-compras-58797dc664-kwv9m                 686m         99Mi            
+ms-inventario-5748bfdd5b-7qrnh              1m           52Mi            
+ms-inventario-5748bfdd5b-qwxrd              1m           52Mi            
+ms-inventario-consumidor-77d8f8bd7c-nfrhn   34m          33Mi            
+ms-notificaciones-5dcf9f598b-g6ptt          1m           35Mi            
+ms-productos-f8cbf5666-5hlcd                185m         46Mi            
+ms-productos-f8cbf5666-9vmb9                179m         51Mi            
+ms-proveedores-6b66b7777d-l9mzj             27m          48Mi            
+ms-proveedores-6b66b7777d-zjrlw             26m          41Mi            
+ms-reportes-6cc9875889-gq5q8                1m           58Mi            
+ms-reportes-6cc9875889-v5dd9                1m           59Mi            
+ms-reportes-consumidor-c9464899b-f9wlb      288m         41Mi            
+productos-mysql-58559b8f59-fh68r            118m         188Mi           
+proveedores-mysql-7f5c748747-zrgjv          24m          234Mi           
+rabbitmq-9644bf854-n2khm                    855m         162Mi           
+reportes-mysql-5c7c594549-kv5mp             139m         194Mi
+
+-- docker stats minikube --
+NAME       CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           PIDS
+minikube   582.60%   3.319GiB / 4.5GiB   73.75%    1.44GB / 4.85GB   1019
+
+-- kubectl get pods -n sistema-inventarios -o wide --
+NAME                                        READY   STATUS    RESTARTS   AGE    IP            NODE       NOMINATED NODE   READINESS GATES
+api-gateway-5886464d8f-vsbxc                1/1     Running   0          5h4m   10.244.0.80   minikube   <none>           <none>
+api-gateway-5886464d8f-xwxmm                1/1     Running   0          5h4m   10.244.0.73   minikube   <none>           <none>
+compras-mysql-646cf964dc-zn5g6              1/1     Running   0          5h4m   10.244.0.78   minikube   <none>           <none>
+front-end-6bb47868f5-c6gjt                  1/1     Running   0          5h4m   10.244.0.74   minikube   <none>           <none>
+front-end-6bb47868f5-pjflq                  1/1     Running   0          5h4m   10.244.0.79   minikube   <none>           <none>
+gateway-mysql-6ccf84795d-zqtlg              1/1     Running   0          5h4m   10.244.0.63   minikube   <none>           <none>
+inventario-mysql-6bc484745f-kh2bn           1/1     Running   0          5h4m   10.244.0.70   minikube   <none>           <none>
+ms-compras-58797dc664-h7vmq                 1/1     Running   0          5h4m   10.244.0.83   minikube   <none>           <none>
+ms-compras-58797dc664-kwv9m                 1/1     Running   0          5h4m   10.244.0.69   minikube   <none>           <none>
+ms-inventario-5748bfdd5b-7qrnh              1/1     Running   0          5h4m   10.244.0.82   minikube   <none>           <none>
+ms-inventario-5748bfdd5b-qwxrd              1/1     Running   0          5h4m   10.244.0.67   minikube   <none>           <none>
+ms-inventario-consumidor-77d8f8bd7c-nfrhn   1/1     Running   0          5h4m   10.244.0.68   minikube   <none>           <none>
+ms-notificaciones-5dcf9f598b-g6ptt          1/1     Running   0          5h4m   10.244.0.75   minikube   <none>           <none>
+ms-productos-f8cbf5666-5hlcd                1/1     Running   0          5h4m   10.244.0.81   minikube   <none>           <none>
+ms-productos-f8cbf5666-9vmb9                1/1     Running   0          5h4m   10.244.0.65   minikube   <none>           <none>
+ms-proveedores-6b66b7777d-l9mzj             1/1     Running   0          5h4m   10.244.0.66   minikube   <none>           <none>
+ms-proveedores-6b66b7777d-zjrlw             1/1     Running   0          5h4m   10.244.0.84   minikube   <none>           <none>
+ms-reportes-6cc9875889-gq5q8                1/1     Running   0          5h4m   10.244.0.85   minikube   <none>           <none>
+ms-reportes-6cc9875889-v5dd9                1/1     Running   0          5h4m   10.244.0.71   minikube   <none>           <none>
+ms-reportes-consumidor-c9464899b-f9wlb      1/1     Running   0          5h4m   10.244.0.72   minikube   <none>           <none>
+productos-mysql-58559b8f59-fh68r            1/1     Running   0          5h4m   10.244.0.64   minikube   <none>           <none>
+proveedores-mysql-7f5c748747-zrgjv          1/1     Running   0          5h4m   10.244.0.77   minikube   <none>           <none>
+rabbitmq-9644bf854-n2khm                    1/1     Running   0          5h4m   10.244.0.62   minikube   <none>           <none>
+reportes-mysql-5c7c594549-kv5mp             1/1     Running   0          5h4m   10.244.0.76   minikube   <none>           <none>
+
+=== POST-RUN SNAPSHOT 2026-12-12T05:20:41-05:00 ===
+-- kubectl top nodes --
+NAME       CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+minikube   4213m        52%      3471Mi          48%
+
+-- kubectl top pods -n sistema-inventarios --
+NAME                                        CPU(cores)   MEMORY(bytes)   
+api-gateway-5886464d8f-vsbxc                3m           64Mi            
+api-gateway-5886464d8f-xwxmm                3m           67Mi            
+compras-mysql-646cf964dc-zn5g6              553m         237Mi           
+front-end-6bb47868f5-c6gjt                  1m           7Mi             
+front-end-6bb47868f5-pjflq                  1m           7Mi             
+gateway-mysql-6ccf84795d-zqtlg              10m          256Mi           
+inventario-mysql-6bc484745f-kh2bn           11m          249Mi           
+ms-compras-58797dc664-h7vmq                 687m         100Mi           
+ms-compras-58797dc664-kwv9m                 679m         101Mi           
+ms-inventario-5748bfdd5b-7qrnh              1m           52Mi            
+ms-inventario-5748bfdd5b-qwxrd              1m           52Mi            
+ms-inventario-consumidor-77d8f8bd7c-nfrhn   31m          33Mi            
+ms-notificaciones-5dcf9f598b-g6ptt          1m           35Mi            
+ms-productos-f8cbf5666-5hlcd                169m         46Mi            
+ms-productos-f8cbf5666-9vmb9                167m         50Mi            
+ms-proveedores-6b66b7777d-l9mzj             29m          49Mi            
+ms-proveedores-6b66b7777d-zjrlw             26m          41Mi            
+ms-reportes-6cc9875889-gq5q8                1m           58Mi            
+ms-reportes-6cc9875889-v5dd9                1m           59Mi            
+ms-reportes-consumidor-c9464899b-f9wlb      262m         41Mi            
+productos-mysql-58559b8f59-fh68r            115m         187Mi           
+proveedores-mysql-7f5c748747-zrgjv          25m          234Mi           
+rabbitmq-9644bf854-n2khm                    817m         283Mi           
+reportes-mysql-5c7c594549-kv5mp             128m         195Mi
+
+-- docker stats minikube --
+NAME       CPU %     MEM USAGE / LIMIT   MEM %     NET I/O          PIDS
+minikube   309.13%   3.457GiB / 4.5GiB   76.83%    1.45GB / 4.9GB   1087
+
+-- kubectl get pods -n sistema-inventarios -o wide --
+NAME                                        READY   STATUS    RESTARTS   AGE    IP            NODE       NOMINATED NODE   READINESS GATES
+api-gateway-5886464d8f-vsbxc                1/1     Running   0          5h6m   10.244.0.80   minikube   <none>           <none>
+api-gateway-5886464d8f-xwxmm                1/1     Running   0          5h6m   10.244.0.73   minikube   <none>           <none>
+compras-mysql-646cf964dc-zn5g6              1/1     Running   0          5h6m   10.244.0.78   minikube   <none>           <none>
+front-end-6bb47868f5-c6gjt                  1/1     Running   0          5h6m   10.244.0.74   minikube   <none>           <none>
+front-end-6bb47868f5-pjflq                  1/1     Running   0          5h6m   10.244.0.79   minikube   <none>           <none>
+gateway-mysql-6ccf84795d-zqtlg              1/1     Running   0          5h6m   10.244.0.63   minikube   <none>           <none>
+inventario-mysql-6bc484745f-kh2bn           1/1     Running   0          5h6m   10.244.0.70   minikube   <none>           <none>
+ms-compras-58797dc664-h7vmq                 1/1     Running   0          5h6m   10.244.0.83   minikube   <none>           <none>
+ms-compras-58797dc664-kwv9m                 1/1     Running   0          5h6m   10.244.0.69   minikube   <none>           <none>
+ms-inventario-5748bfdd5b-7qrnh              1/1     Running   0          5h6m   10.244.0.82   minikube   <none>           <none>
+ms-inventario-5748bfdd5b-qwxrd              1/1     Running   0          5h6m   10.244.0.67   minikube   <none>           <none>
+ms-inventario-consumidor-77d8f8bd7c-nfrhn   1/1     Running   0          5h6m   10.244.0.68   minikube   <none>           <none>
+ms-notificaciones-5dcf9f598b-g6ptt          1/1     Running   0          5h6m   10.244.0.75   minikube   <none>           <none>
+ms-productos-f8cbf5666-5hlcd                1/1     Running   0          5h6m   10.244.0.81   minikube   <none>           <none>
+ms-productos-f8cbf5666-9vmb9                1/1     Running   0          5h6m   10.244.0.65   minikube   <none>           <none>
+ms-proveedores-6b66b7777d-l9mzj             1/1     Running   0          5h6m   10.244.0.66   minikube   <none>           <none>
+ms-proveedores-6b66b7777d-zjrlw             1/1     Running   0          5h5m   10.244.0.84   minikube   <none>           <none>
+ms-reportes-6cc9875889-gq5q8                1/1     Running   0          5h5m   10.244.0.85   minikube   <none>           <none>
+ms-reportes-6cc9875889-v5dd9                1/1     Running   0          5h6m   10.244.0.71   minikube   <none>           <none>
+ms-reportes-consumidor-c9464899b-f9wlb      1/1     Running   0          5h6m   10.244.0.72   minikube   <none>           <none>
+productos-mysql-58559b8f59-fh68r            1/1     Running   0          5h6m   10.244.0.64   minikube   <none>           <none>
+proveedores-mysql-7f5c748747-zrgjv          1/1     Running   0          5h6m   10.244.0.77   minikube   <none>           <none>
+rabbitmq-9644bf854-n2khm                    1/1     Running   0          5h6m   10.244.0.62   minikube   <none>           <none>
+reportes-mysql-5c7c594549-kv5mp             1/1     Running   0          5h6m   10.244.0.76   minikube   <none>           <none>
+

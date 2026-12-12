@@ -1,0 +1,149 @@
+{
+  "fecha_inicio_iso": "2026-12-12T00:15:42-05:00",
+  "entorno_despliegue": "Kubernetes (Minikube v1.37.0 / containerd 2.3.4, namespace sistema-inventarios)",
+  "host_gateway": "http://192.168.49.2:30081",
+  "host_proveedores_temporal": "http://192.168.49.2:30503",
+  "host_compras_temporal": "http://192.168.49.2:30504",
+  "git": {
+    "rama": "k8s",
+    "commit": "7f9d23ca9ceca9403e90dd6b484ccbbd8b8a0efd",
+    "commit_corto": "7f9d23c"
+  },
+  "hardware_host": {
+    "sistema_operativo": "Linux-7.0.0-48-generic-x86_64-desconocido-with-glibc2.43",
+    "cpu_modelo": "",
+    "cpu_nucleos": 8,
+    "ram_total": "6,9Gi",
+    "ram_disponible_inicio": "1,4Gi",
+    "swap_total": "4,0Gi"
+  },
+  "herramientas": {
+    "kubectl_version": "{\n  \"clientVersion\": {\n    \"major\": \"1\",\n    \"minor\": \"37\",\n    \"gitVersion\": \"v1.37.2\",\n    \"gitCommit\": \"c50e5395f1ae2d4a2c05f28fdcc38c0916cc1a32\",\n    \"gitTreeState\": \"clean\",\n    \"buildDate\": \"2026-10-27T12:04:48Z\",\n    \"goVersion\": \"go1.26.10\",\n    \"compiler\": \"gc\",\n    \"platform\": \"linux/amd64\"\n  },\n  \"kustomizeVersion\": \"v5.8.1\"\n}",
+    "minikube_version": "v1.39.0",
+    "docker_version": "29.9.3",
+    "locust_version": "locust 2.47.0 from /home/andres/Documentos/software_II/docker/proyecto-final/sistema-inventarios-project/pruebas/locust/.venv/lib/python3.14/site-packages/locust (Python 3.14.4)"
+  },
+  "minikube_docker_stats_baseline": "minikube CPU=23.79% MEM=3.039GiB / 4.5GiB (67.53%) PIDS=948",
+  "pods_baseline": [
+    {
+      "pod": "api-gateway-5886464d8f-vsbxc",
+      "cpu": "19m",
+      "memory": "36Mi"
+    },
+    {
+      "pod": "api-gateway-5886464d8f-xwxmm",
+      "cpu": "20m",
+      "memory": "46Mi"
+    },
+    {
+      "pod": "compras-mysql-646cf964dc-zn5g6",
+      "cpu": "32m",
+      "memory": "185Mi"
+    },
+    {
+      "pod": "front-end-6bb47868f5-c6gjt",
+      "cpu": "2m",
+      "memory": "8Mi"
+    },
+    {
+      "pod": "front-end-6bb47868f5-pjflq",
+      "cpu": "2m",
+      "memory": "7Mi"
+    },
+    {
+      "pod": "gateway-mysql-6ccf84795d-zqtlg",
+      "cpu": "10m",
+      "memory": "197Mi"
+    },
+    {
+      "pod": "inventario-mysql-6bc484745f-kh2bn",
+      "cpu": "11m",
+      "memory": "181Mi"
+    },
+    {
+      "pod": "ms-compras-58797dc664-h7vmq",
+      "cpu": "62m",
+      "memory": "85Mi"
+    },
+    {
+      "pod": "ms-compras-58797dc664-kwv9m",
+      "cpu": "55m",
+      "memory": "88Mi"
+    },
+    {
+      "pod": "ms-inventario-5748bfdd5b-7qrnh",
+      "cpu": "91m",
+      "memory": "49Mi"
+    },
+    {
+      "pod": "ms-inventario-5748bfdd5b-qwxrd",
+      "cpu": "66m",
+      "memory": "51Mi"
+    },
+    {
+      "pod": "ms-inventario-consumidor-77d8f8bd7c-nfrhn",
+      "cpu": "32m",
+      "memory": "34Mi"
+    },
+    {
+      "pod": "ms-notificaciones-5dcf9f598b-g6ptt",
+      "cpu": "14m",
+      "memory": "24Mi"
+    },
+    {
+      "pod": "ms-productos-f8cbf5666-5hlcd",
+      "cpu": "76m",
+      "memory": "42Mi"
+    },
+    {
+      "pod": "ms-productos-f8cbf5666-9vmb9",
+      "cpu": "88m",
+      "memory": "53Mi"
+    },
+    {
+      "pod": "ms-proveedores-6b66b7777d-l9mzj",
+      "cpu": "30m",
+      "memory": "51Mi"
+    },
+    {
+      "pod": "ms-proveedores-6b66b7777d-zjrlw",
+      "cpu": "27m",
+      "memory": "21Mi"
+    },
+    {
+      "pod": "ms-reportes-6cc9875889-gq5q8",
+      "cpu": "84m",
+      "memory": "52Mi"
+    },
+    {
+      "pod": "ms-reportes-6cc9875889-v5dd9",
+      "cpu": "144m",
+      "memory": "57Mi"
+    },
+    {
+      "pod": "ms-reportes-consumidor-c9464899b-f9wlb",
+      "cpu": "110m",
+      "memory": "40Mi"
+    },
+    {
+      "pod": "productos-mysql-58559b8f59-fh68r",
+      "cpu": "11m",
+      "memory": "182Mi"
+    },
+    {
+      "pod": "proveedores-mysql-7f5c748747-zrgjv",
+      "cpu": "30m",
+      "memory": "181Mi"
+    },
+    {
+      "pod": "rabbitmq-9644bf854-n2khm",
+      "cpu": "259m",
+      "memory": "110Mi"
+    },
+    {
+      "pod": "reportes-mysql-5c7c594549-kv5mp",
+      "cpu": "32m",
+      "memory": "182Mi"
+    }
+  ]
+}

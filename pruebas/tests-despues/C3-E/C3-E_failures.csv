@@ -1,0 +1,2 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,C3 GET /api/reportes/valorizacion?formato=csv [CSV],HTTPError('503 Server Error: Service Unavailable for url: C3 GET /api/reportes/valorizacion?formato=csv [CSV]'),137,2026-12-12T05:59:16Z,2026-12-12T05:59:24Z

@@ -1,0 +1,4 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+POST,P12-5 POST /ordenes-compra/{id}/devoluciones,CatchResponseError('HTTP 0: '),1,2026-12-12T10:06:40Z,2026-12-12T10:06:40Z
+POST,P12-2 POST /ordenes-compra/{id}/aprobar,"CatchResponseError('Se esperaba HTTP 200, llego 0: ')",3,2026-12-12T10:11:16Z,2026-12-12T10:14:44Z
+GET,P12-6 GET /ordenes-compra/{id} (consistencia),CatchResponseError('Consistencia incompleta en recepciones/devoluciones'),1,2026-12-12T10:06:42Z,2026-12-12T10:06:42Z

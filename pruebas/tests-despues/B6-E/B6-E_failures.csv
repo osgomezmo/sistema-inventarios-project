@@ -1,0 +1,2 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,B6 GET /api/kardex,HTTPError('500 Server Error: Internal Server Error for url: B6 GET /api/kardex'),92,2026-12-12T08:32:55Z,2026-12-12T08:33:01Z

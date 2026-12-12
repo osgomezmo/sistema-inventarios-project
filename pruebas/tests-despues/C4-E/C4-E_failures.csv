@@ -1,0 +1,2 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,C4 GET /api/reportes/rotacion,HTTPError('503 Server Error: Service Unavailable for url: C4 GET /api/reportes/rotacion'),151,2026-12-12T06:12:32Z,2026-12-12T06:12:43Z

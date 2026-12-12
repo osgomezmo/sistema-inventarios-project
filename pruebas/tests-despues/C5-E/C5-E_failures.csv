@@ -1,0 +1,2 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,C5 GET /api/reportes/stock-bajo,HTTPError('503 Server Error: Service Unavailable for url: C5 GET /api/reportes/stock-bajo'),217,2026-12-12T06:26:35Z,2026-12-12T06:26:48Z

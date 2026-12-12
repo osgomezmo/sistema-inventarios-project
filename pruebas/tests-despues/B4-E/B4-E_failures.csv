@@ -1,0 +1,2 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+POST,B4 POST /api/movimientos,CatchResponseError('HTTP 503'),181,2026-12-12T08:00:54Z,2026-12-12T08:01:44Z
