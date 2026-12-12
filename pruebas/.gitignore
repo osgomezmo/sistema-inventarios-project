@@ -2,5 +2,3 @@
 .venv/
 __pycache__/
 resultados/*/*.html
-tests-antes/*/*.html
-tests-antes/*/*/*.html
