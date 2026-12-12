@@ -1,0 +1,40 @@
+=== FINAL HEALTH CHECK ALL 9 SERVICES (2026-12-11T03:47:44-05:00) ===
+front-end              HTTP 200  ok 
+api-gateway            HTTP 200  <!DOCTYPE html> <html lang="en"> <head>     <meta charset="utf-8">     <meta name="viewport" content="width=device-width, initial-scale=1"> 
+ms-productos           HTTP 200  {"estado":"ok"} 
+ms-inventario          HTTP 200  {"estado":"ok"} 
+ms-proveedores-health  HTTP 200  {"status":"ok","service":"ms-proveedores"}
+ms-proveedores-ready   HTTP 200  {"status":"ok","service":"ms-proveedores","db":"connected"}
+ms-compras-health      HTTP 200  {"service":"ms-compras","status":"ok"} 
+ms-compras-ready       HTTP 200  {"dependencias":{"mysql":"ok","rabbitmq":"ok"},"service":"ms-compras","status":"ok"} 
+ms-reportes            HTTP 200  {"status":"ok","servicio":"ms-reportes"} 
+ms-notificaciones      HTTP 200  {"status":"ok","service":"ms-notificaciones"}
+
+=== RABBITMQ API QUEUES (http://192.168.11.186:15672/api/queues) ===
+HTTP 200
+q.inventario              msgs=0 ready=0 unack=0 consumers=1
+q.inventario.errores      msgs=9548 ready=9548 unack=0 consumers=0
+q.notificaciones          msgs=0 ready=0 unack=0 consumers=1
+q.notificaciones.errores  msgs=0 ready=0 unack=0 consumers=0
+q.reportes                msgs=0 ready=0 unack=0 consumers=1
+q.reportes.errores        msgs=0 ready=0 unack=0 consumers=0
+
+=== DOCKER PS ===
+NAMES                      STATUS
+front-end-app              Up 6 hours (healthy)
+api-gateway-app            Up 6 hours
+ms-inventario-consumidor   Up 6 hours
+ms-reportes-consumidor     Up 6 hours
+ms-inventario-app          Up 6 hours
+ms-compras-app             Up 6 hours
+ms-reportes-app            Up 6 hours (healthy)
+ms-notificaciones-app      Up 6 hours (healthy)
+ms-proveedores-app         Up 6 hours
+ms-productos-app           Up 6 hours
+rabbitmq-inventario        Up 6 hours (healthy)
+ms-compras-mysql           Up 6 hours (healthy)
+ms-productos-mysql         Up 6 hours (healthy)
+db_reportes                Up 6 hours (healthy)
+api-gateway-mysql          Up 6 hours (healthy)
+ms-inventario-mysql        Up 6 hours (healthy)
+ms-proveedores-mysql       Up 6 hours (healthy)

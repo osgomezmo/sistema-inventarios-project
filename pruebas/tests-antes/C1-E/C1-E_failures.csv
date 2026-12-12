@@ -1,0 +1,2 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,C1 GET /api/dashboard,HTTPError('500 Server Error: Internal Server Error for url: C1 GET /api/dashboard'),83,2026-12-11T03:10:47Z,2026-12-11T03:10:52Z

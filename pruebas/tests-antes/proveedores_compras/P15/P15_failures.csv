@@ -1,0 +1,3 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,P15 GET /ordenes-compra,CatchResponseError('HTTP inesperado 0: '),1,2026-12-11T08:17:23Z,2026-12-11T08:17:23Z
+GET,P15 GET /ordenes-compra/{id},"CatchResponseError('Se esperaba HTTP 200, llego 0: ')",2,2026-12-11T08:22:39Z,2026-12-11T08:46:26Z

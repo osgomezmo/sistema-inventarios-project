@@ -1,0 +1,2 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,B3 GET /api/stock/{sku},HTTPError('500 Server Error: Internal Server Error for url: B3 GET /api/stock/{sku}'),417,2026-12-11T05:16:42Z,2026-12-11T05:17:30Z

@@ -1,0 +1,2 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,C4 GET /api/reportes/rotacion,HTTPError('500 Server Error: Internal Server Error for url: C4 GET /api/reportes/rotacion'),83,2026-12-11T03:48:27Z,2026-12-11T03:48:52Z

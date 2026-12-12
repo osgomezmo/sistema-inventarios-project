@@ -1,0 +1,54 @@
+{
+  "fecha_inicio_iso": "2026-12-10T21:53:09-05:00",
+  "host_destino": "http://192.168.11.186:8000",
+  "git": {
+    "commit": "9edfa48e5ac370080dd4a7a1388e755fc5740c73",
+    "commit_corto": "9edfa48",
+    "fecha_commit": "2026-11-22 18:24:03 -0500",
+    "mensaje": "Merge pull request #18 from osgomezmo/daniel"
+  },
+  "hardware_host": {
+    "sistema_operativo": "Linux hernandezandres 7.0.0-43-generic #43-Ubuntu SMP PREEMPT_DYNAMIC Fri Oct 23 13:25:25 UTC 2026 x86_64",
+    "cpu_modelo": "Intel(R) Core(TM) i3-N305",
+    "cpu_nucleos": 8,
+    "cpu_hilos_por_nucleo": 1,
+    "cpu_freq_max_mhz": 3800.0,
+    "ram_total": "6.9Gi",
+    "ram_disponible_inicio": "2.4Gi",
+    "swap_total": "4.0Gi"
+  },
+  "herramientas": {
+    "python_venv": "pruebas/locust/.venv/bin/python",
+    "python_version": "3.14.4",
+    "locust_version": "2.47.0",
+    "requests_version": "2.34.2",
+    "pandas_version": "3.1.2",
+    "matplotlib_version": "3.11.2",
+    "seaborn_version": "0.13.2",
+    "docker_version": "29.9.3",
+    "docker_compose_version": "v5.7.0"
+  },
+  "respaldo_previo": {
+    "ruta": "pruebas/resultados/_backup_2026-11-21/",
+    "contenido": ["B1-N..B6-E (18 directorios)", "resumen.md"]
+  },
+  "contenedores_baseline": [
+    {"name": "front-end-app", "status": "Up 11 minutes (healthy)", "cpu": "0.00%", "mem": "7.691MiB / 6.931GiB"},
+    {"name": "api-gateway-app", "status": "Up 11 minutes", "cpu": "0.01%", "mem": "51.89MiB / 6.931GiB"},
+    {"name": "ms-inventario-consumidor", "status": "Up 11 minutes", "cpu": "0.01%", "mem": "33.57MiB / 6.931GiB"},
+    {"name": "ms-reportes-consumidor", "status": "Up 11 minutes", "cpu": "0.01%", "mem": "37.37MiB / 6.931GiB"},
+    {"name": "ms-inventario-app", "status": "Up 11 minutes", "cpu": "0.01%", "mem": "39.4MiB / 6.931GiB"},
+    {"name": "ms-compras-app", "status": "Up 11 minutes", "cpu": "0.04%", "mem": "73.09MiB / 6.931GiB"},
+    {"name": "ms-reportes-app", "status": "Up 11 minutes (healthy)", "cpu": "0.01%", "mem": "54.63MiB / 6.931GiB"},
+    {"name": "ms-notificaciones-app", "status": "Up 11 minutes (healthy)", "cpu": "0.00%", "mem": "34.24MiB / 6.931GiB"},
+    {"name": "ms-proveedores-app", "status": "Up 11 minutes", "cpu": "0.00%", "mem": "23.6MiB / 6.931GiB"},
+    {"name": "ms-productos-app", "status": "Up 11 minutes", "cpu": "0.02%", "mem": "37MiB / 6.931GiB"},
+    {"name": "rabbitmq-inventario", "status": "Up 11 minutes (healthy)", "cpu": "0.29%", "mem": "135.6MiB / 6.931GiB"},
+    {"name": "ms-compras-mysql", "status": "Up 11 minutes (healthy)", "cpu": "5.79%", "mem": "216.8MiB / 6.931GiB"},
+    {"name": "ms-productos-mysql", "status": "Up 11 minutes (healthy)", "cpu": "5.91%", "mem": "185.1MiB / 6.931GiB"},
+    {"name": "db_reportes", "status": "Up 11 minutes (healthy)", "cpu": "6.09%", "mem": "185.7MiB / 6.931GiB"},
+    {"name": "api-gateway-mysql", "status": "Up 11 minutes (healthy)", "cpu": "0.82%", "mem": "190.8MiB / 6.931GiB"},
+    {"name": "ms-inventario-mysql", "status": "Up 11 minutes (healthy)", "cpu": "6.06%", "mem": "186.7MiB / 6.931GiB"},
+    {"name": "ms-proveedores-mysql", "status": "Up 11 minutes (healthy)", "cpu": "0.86%", "mem": "186.5MiB / 6.931GiB"}
+  ]
+}

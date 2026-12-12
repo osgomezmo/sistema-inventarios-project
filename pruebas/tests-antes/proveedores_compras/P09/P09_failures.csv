@@ -1,0 +1,4 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,P09 GET /ordenes-compra (per_page=10+fechas),CatchResponseError('HTTP inesperado 0: '),1,2026-12-11T07:09:08Z,2026-12-11T07:09:08Z
+GET,P09 GET /devoluciones-proveedor (filtro proveedor+fechas),CatchResponseError('HTTP inesperado 0: '),1,2026-12-11T07:04:26Z,2026-12-11T07:04:26Z
+GET,P09 GET /devoluciones-proveedor (paginado),CatchResponseError('HTTP inesperado 0: '),1,2026-12-11T07:02:55Z,2026-12-11T07:02:55Z

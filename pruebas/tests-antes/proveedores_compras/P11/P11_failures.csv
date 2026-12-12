@@ -1,0 +1,3 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+POST,P11 POST /ordenes-compra,"CatchResponseError('Se esperaba HTTP 201, llego 0: ')",2,2026-12-11T07:24:08Z,2026-12-11T07:30:16Z
+GET,P11 GET /devoluciones-proveedor,CatchResponseError('HTTP inesperado 0: '),1,2026-12-11T07:21:00Z,2026-12-11T07:21:00Z

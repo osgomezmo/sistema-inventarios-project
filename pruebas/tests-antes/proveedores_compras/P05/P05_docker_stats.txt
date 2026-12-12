@@ -1,0 +1,8 @@
+=== MID-RUN 2026-12-11T01:05:12-05:00 ===
+CONTAINER ID   NAME                   CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O         PIDS
+c032f7449eff   ms-proveedores-app     8.79%     159.7MiB / 6.931GiB   2.25%     18MB / 16MB       4.42MB / 4.12MB   11
+3383f9862c1f   ms-proveedores-mysql   4.83%     189.8MiB / 6.931GiB   2.67%     5.59MB / 13.1MB   84.4MB / 311MB    45
+=== POST-RUN 2026-12-11T01:08:50-05:00 ===
+CONTAINER ID   NAME                   CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O         PIDS
+c032f7449eff   ms-proveedores-app     0.00%     164.1MiB / 6.931GiB   2.31%     108MB / 92MB      4.94MB / 4.12MB   11
+3383f9862c1f   ms-proveedores-mysql   0.78%     189.1MiB / 6.931GiB   2.66%     35.5MB / 78.1MB   84.4MB / 311MB    45
