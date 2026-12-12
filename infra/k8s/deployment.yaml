@@ -1,0 +1,2085 @@
+# ==============================================================================
+# Sistema de Gestion de Inventarios — Manifiesto de Despliegues (deployment.yaml)
+# ==============================================================================
+# Contiene en orden declarativo:
+#   1. Namespace dedicado (`sistema-inventarios`)
+#   2. ConfigMaps, Secrets y PersistentVolumeClaims
+#   3. Los 17 Deployments del sistema (24 Pods totales) con solicitudes y limites
+#      individuales de CPU/memoria, sondas y politicas de imagen controladas.
+#
+# Aplicacion:
+#   kubectl apply -f infra/k8s/deployment.yaml
+#   kubectl apply -f infra/k8s/service.yaml
+# ==============================================================================
+
+# ==============================================================================
+# Namespace dedicado para aislar todos los recursos del Sistema de Inventarios
+# ==============================================================================
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sistema-inventarios
+  labels:
+    app.kubernetes.io/part-of: sistema-inventarios
+    entorno: kubernetes
+---
+# ==============================================================================
+# Configuracion y secretos compartidos entre API Gateway y Microservicios
+# ==============================================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sistema-config
+  namespace: sistema-inventarios
+  labels:
+    app.kubernetes.io/part-of: sistema-inventarios
+data:
+  SEMBRAR_DATOS: "1"
+  ESPERA_BASE_INTENTOS: "90"
+  RABBITMQ_HOST: "rabbitmq"
+  RABBITMQ_EXCHANGE: "inventario.eventos"
+  PRODUCTOS_URL: "http://ms-productos:5000"
+  INVENTARIO_URL: "http://ms-inventario:5000"
+  PROVEEDORES_URL: "http://ms-proveedores:3001"
+  COMPRAS_URL: "http://ms-compras:5000"
+  NOTIFICACIONES_URL: "http://ms-notificaciones:5006"
+  REPORTES_URL: "http://ms-reportes:5000"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: sistema-secret
+  namespace: sistema-inventarios
+  labels:
+    app.kubernetes.io/part-of: sistema-inventarios
+type: Opaque
+stringData:
+  # Token interno compartido entre api-gateway y los seis microservicios
+  SERVICE_TOKEN: "token-servicio-inventarios-2026-vm"
+  # URL AMQP con credenciales sincronizadas con infra/rabbitmq/definitions.json
+  RABBITMQ_URL: "amqp://inventario:inventario_secret@rabbitmq:5672/%2F"
+---
+# ==============================================================================
+# Broker de Mensajeria — RabbitMQ 4 (Exchanges, Colas Quorum y DLQs)
+# ==============================================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rabbitmq-config
+  namespace: sistema-inventarios
+  labels:
+    app: rabbitmq
+    tier: mensajeria
+    app.kubernetes.io/part-of: sistema-inventarios
+data:
+  RABBITMQ_DEFAULT_VHOST: "/"
+  RABBITMQ_NODENAME: "rabbit@rabbitmq"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rabbitmq-definitions
+  namespace: sistema-inventarios
+  labels:
+    app: rabbitmq
+    tier: mensajeria
+    app.kubernetes.io/part-of: sistema-inventarios
+data:
+  rabbitmq.conf: |
+    definitions.import_backend = local_filesystem
+    definitions.local.path = /etc/rabbitmq/definitions.json
+  definitions.json: |
+    {
+      "rabbit_version": "4.0.0",
+      "users": [
+        {
+          "name": "inventario",
+          "password_hash": "NuCByiwactfdPCKP8Hxiigg1IMQvSWkx7QmCe05lbbxysrFN",
+          "hashing_algorithm": "rabbit_password_hashing_sha256",
+          "tags": [
+            "administrator"
+          ]
+        }
+      ],
+      "vhosts": [
+        {
+          "name": "/"
+        }
+      ],
+      "permissions": [
+        {
+          "user": "inventario",
+          "vhost": "/",
+          "configure": ".*",
+          "write": ".*",
+          "read": ".*"
+        }
+      ],
+      "exchanges": [
+        {
+          "name": "inventario.eventos",
+          "vhost": "/",
+          "type": "topic",
+          "durable": true,
+          "auto_delete": false,
+          "internal": false,
+          "arguments": {}
+        },
+        {
+          "name": "inventario.errores",
+          "vhost": "/",
+          "type": "direct",
+          "durable": true,
+          "auto_delete": false,
+          "internal": false,
+          "arguments": {}
+        }
+      ],
+      "queues": [
+        {
+          "name": "q.inventario",
+          "vhost": "/",
+          "durable": true,
+          "auto_delete": false,
+          "arguments": {
+            "x-queue-type": "quorum",
+            "x-delivery-limit": 3,
+            "x-dead-letter-exchange": "inventario.errores",
+            "x-dead-letter-routing-key": "q.inventario.errores"
+          }
+        },
+        {
+          "name": "q.reportes",
+          "vhost": "/",
+          "durable": true,
+          "auto_delete": false,
+          "arguments": {
+            "x-queue-type": "quorum",
+            "x-delivery-limit": 3,
+            "x-dead-letter-exchange": "inventario.errores",
+            "x-dead-letter-routing-key": "q.reportes.errores"
+          }
+        },
+        {
+          "name": "q.notificaciones",
+          "vhost": "/",
+          "durable": true,
+          "auto_delete": false,
+          "arguments": {
+            "x-queue-type": "quorum",
+            "x-delivery-limit": 3,
+            "x-dead-letter-exchange": "inventario.errores",
+            "x-dead-letter-routing-key": "q.notificaciones.errores"
+          }
+        },
+        {
+          "name": "q.inventario.errores",
+          "vhost": "/",
+          "durable": true,
+          "auto_delete": false,
+          "arguments": {
+            "x-queue-type": "quorum"
+          }
+        },
+        {
+          "name": "q.reportes.errores",
+          "vhost": "/",
+          "durable": true,
+          "auto_delete": false,
+          "arguments": {
+            "x-queue-type": "quorum"
+          }
+        },
+        {
+          "name": "q.notificaciones.errores",
+          "vhost": "/",
+          "durable": true,
+          "auto_delete": false,
+          "arguments": {
+            "x-queue-type": "quorum"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "source": "inventario.eventos",
+          "vhost": "/",
+          "destination": "q.inventario",
+          "destination_type": "queue",
+          "routing_key": "MercanciaRecibida",
+          "arguments": {}
+        },
+        {
+          "source": "inventario.eventos",
+          "vhost": "/",
+          "destination": "q.inventario",
+          "destination_type": "queue",
+          "routing_key": "DevolucionProveedorRegistrada",
+          "arguments": {}
+        },
+        {
+          "source": "inventario.eventos",
+          "vhost": "/",
+          "destination": "q.reportes",
+          "destination_type": "queue",
+          "routing_key": "MovimientoRegistrado",
+          "arguments": {}
+        },
+        {
+          "source": "inventario.eventos",
+          "vhost": "/",
+          "destination": "q.reportes",
+          "destination_type": "queue",
+          "routing_key": "OrdenCompraActualizada",
+          "arguments": {}
+        },
+        {
+          "source": "inventario.eventos",
+          "vhost": "/",
+          "destination": "q.reportes",
+          "destination_type": "queue",
+          "routing_key": "StockBajoUmbral",
+          "arguments": {}
+        },
+        {
+          "source": "inventario.eventos",
+          "vhost": "/",
+          "destination": "q.notificaciones",
+          "destination_type": "queue",
+          "routing_key": "StockBajoUmbral",
+          "arguments": {}
+        },
+        {
+          "source": "inventario.errores",
+          "vhost": "/",
+          "destination": "q.inventario.errores",
+          "destination_type": "queue",
+          "routing_key": "q.inventario.errores",
+          "arguments": {}
+        },
+        {
+          "source": "inventario.errores",
+          "vhost": "/",
+          "destination": "q.reportes.errores",
+          "destination_type": "queue",
+          "routing_key": "q.reportes.errores",
+          "arguments": {}
+        },
+        {
+          "source": "inventario.errores",
+          "vhost": "/",
+          "destination": "q.notificaciones.errores",
+          "destination_type": "queue",
+          "routing_key": "q.notificaciones.errores",
+          "arguments": {}
+        }
+      ]
+    }
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: rabbitmq-secret
+  namespace: sistema-inventarios
+  labels:
+    app: rabbitmq
+    tier: mensajeria
+    app.kubernetes.io/part-of: sistema-inventarios
+type: Opaque
+stringData:
+  RABBITMQ_DEFAULT_USER: "inventario"
+  RABBITMQ_DEFAULT_PASS: "inventario_secret"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: rabbitmq-pvc
+  namespace: sistema-inventarios
+  labels:
+    app: rabbitmq
+    tier: mensajeria
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rabbitmq
+  namespace: sistema-inventarios
+  labels:
+    app: rabbitmq
+    tier: mensajeria
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: rabbitmq
+  template:
+    metadata:
+      labels:
+        app: rabbitmq
+        tier: mensajeria
+        app.kubernetes.io/part-of: sistema-inventarios
+    spec:
+      # Hostname estable para preservar el nodo Erlang y las colas quorum en el PVC
+      hostname: rabbitmq
+      containers:
+        - name: rabbitmq
+          image: rabbitmq:4-management
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: amqp
+              containerPort: 5672
+            - name: management
+              containerPort: 15672
+          envFrom:
+            - configMapRef:
+                name: rabbitmq-config
+            - secretRef:
+                name: rabbitmq-secret
+          volumeMounts:
+            - name: rabbitmq-data
+              mountPath: /var/lib/rabbitmq
+            - name: rabbitmq-definitions
+              mountPath: /etc/rabbitmq/rabbitmq.conf
+              subPath: rabbitmq.conf
+              readOnly: true
+            - name: rabbitmq-definitions
+              mountPath: /etc/rabbitmq/definitions.json
+              subPath: definitions.json
+              readOnly: true
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "1500m"
+              memory: "768Mi"
+          startupProbe:
+            exec:
+              command: ["rabbitmq-diagnostics", "-q", "ping"]
+            periodSeconds: 5
+            timeoutSeconds: 10
+            failureThreshold: 30
+          livenessProbe:
+            exec:
+              command: ["rabbitmq-diagnostics", "-q", "ping"]
+            periodSeconds: 20
+            timeoutSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            exec:
+              command: ["rabbitmq-diagnostics", "-q", "ping"]
+            periodSeconds: 10
+            timeoutSeconds: 10
+            failureThreshold: 3
+      volumes:
+        - name: rabbitmq-data
+          persistentVolumeClaim:
+            claimName: rabbitmq-pvc
+        - name: rabbitmq-definitions
+          configMap:
+            name: rabbitmq-definitions
+---
+# ==============================================================================
+# Base de Datos MySQL 8.4 exclusiva de API Gateway (usuarios, roles y tokens)
+# ==============================================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gateway-mysql-config
+  namespace: sistema-inventarios
+  labels:
+    app: gateway-mysql
+    tier: datos
+    app.kubernetes.io/part-of: sistema-inventarios
+data:
+  MYSQL_DATABASE: "gateway"
+  MYSQL_USER: "gateway"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: gateway-mysql-secret
+  namespace: sistema-inventarios
+  labels:
+    app: gateway-mysql
+    tier: datos
+    app.kubernetes.io/part-of: sistema-inventarios
+type: Opaque
+stringData:
+  MYSQL_PASSWORD: "gateway_secret_2026"
+  MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: gateway-mysql-pvc
+  namespace: sistema-inventarios
+  labels:
+    app: gateway-mysql
+    tier: datos
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gateway-mysql
+  namespace: sistema-inventarios
+  labels:
+    app: gateway-mysql
+    tier: datos
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: gateway-mysql
+  template:
+    metadata:
+      labels:
+        app: gateway-mysql
+        tier: datos
+        app.kubernetes.io/part-of: sistema-inventarios
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:8.4
+          imagePullPolicy: IfNotPresent
+          args:
+            - "--innodb-buffer-pool-size=32M"
+            - "--performance-schema=OFF"
+            - "--max-connections=150"
+          ports:
+            - name: mysql
+              containerPort: 3306
+          envFrom:
+            - configMapRef:
+                name: gateway-mysql-config
+            - secretRef:
+                name: gateway-mysql-secret
+          volumeMounts:
+            - name: mysql-data
+              mountPath: /var/lib/mysql
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "1000m"
+              memory: "512Mi"
+          startupProbe:
+            exec:
+              command:
+                - bash
+                - -c
+                - MYSQL_PWD="$MYSQL_PASSWORD" mysqladmin ping -h 127.0.0.1 -u "$MYSQL_USER" --silent
+            periodSeconds: 5
+            timeoutSeconds: 10
+            failureThreshold: 36
+          livenessProbe:
+            exec:
+              command:
+                - bash
+                - -c
+                - MYSQL_PWD="$MYSQL_PASSWORD" mysqladmin ping -h 127.0.0.1 -u "$MYSQL_USER" --silent
+            periodSeconds: 20
+            timeoutSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            exec:
+              command:
+                - bash
+                - -c
+                - MYSQL_PWD="$MYSQL_PASSWORD" mysqladmin ping -h 127.0.0.1 -u "$MYSQL_USER" --silent
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+      volumes:
+        - name: mysql-data
+          persistentVolumeClaim:
+            claimName: gateway-mysql-pvc
+---
+# ==============================================================================
+# Base de Datos MySQL 8.4 exclusiva de MS-Productos (Database-per-Service)
+# ==============================================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: productos-mysql-config
+  namespace: sistema-inventarios
+  labels:
+    app: productos-mysql
+    tier: datos
+    app.kubernetes.io/part-of: sistema-inventarios
+data:
+  MYSQL_DATABASE: "ms_productos"
+  MYSQL_USER: "ms_productos"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: productos-mysql-secret
+  namespace: sistema-inventarios
+  labels:
+    app: productos-mysql
+    tier: datos
+    app.kubernetes.io/part-of: sistema-inventarios
+type: Opaque
+stringData:
+  MYSQL_PASSWORD: "productos_secret_2026"
+  MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: productos-mysql-pvc
+  namespace: sistema-inventarios
+  labels:
+    app: productos-mysql
+    tier: datos
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: productos-mysql
+  namespace: sistema-inventarios
+  labels:
+    app: productos-mysql
+    tier: datos
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: productos-mysql
+  template:
+    metadata:
+      labels:
+        app: productos-mysql
+        tier: datos
+        app.kubernetes.io/part-of: sistema-inventarios
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:8.4
+          imagePullPolicy: IfNotPresent
+          args:
+            - "--innodb-buffer-pool-size=32M"
+            - "--performance-schema=OFF"
+            - "--max-connections=50"
+          ports:
+            - name: mysql
+              containerPort: 3306
+          envFrom:
+            - configMapRef:
+                name: productos-mysql-config
+            - secretRef:
+                name: productos-mysql-secret
+          volumeMounts:
+            - name: mysql-data
+              mountPath: /var/lib/mysql
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "1000m"
+              memory: "512Mi"
+          startupProbe:
+            exec:
+              command:
+                - bash
+                - -c
+                - MYSQL_PWD="$MYSQL_PASSWORD" mysqladmin ping -h 127.0.0.1 -u "$MYSQL_USER" --silent
+            periodSeconds: 5
+            timeoutSeconds: 10
+            failureThreshold: 36
+          livenessProbe:
+            exec:
+              command:
+                - bash
+                - -c
+                - MYSQL_PWD="$MYSQL_PASSWORD" mysqladmin ping -h 127.0.0.1 -u "$MYSQL_USER" --silent
+            periodSeconds: 20
+            timeoutSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            exec:
+              command:
+                - bash
+                - -c
+                - MYSQL_PWD="$MYSQL_PASSWORD" mysqladmin ping -h 127.0.0.1 -u "$MYSQL_USER" --silent
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+      volumes:
+        - name: mysql-data
+          persistentVolumeClaim:
+            claimName: productos-mysql-pvc
+---
+# ==============================================================================
+# Base de Datos MySQL 8.4 exclusiva de MS-Proveedores (Database-per-Service)
+# ==============================================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: proveedores-mysql-config
+  namespace: sistema-inventarios
+  labels:
+    app: proveedores-mysql
+    tier: datos
+    app.kubernetes.io/part-of: sistema-inventarios
+data:
+  MYSQL_DATABASE: "proveedores"
+  MYSQL_USER: "proveedores_user"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: proveedores-mysql-secret
+  namespace: sistema-inventarios
+  labels:
+    app: proveedores-mysql
+    tier: datos
+    app.kubernetes.io/part-of: sistema-inventarios
+type: Opaque
+stringData:
+  MYSQL_PASSWORD: "proveedores_secret_2026"
+  MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: proveedores-mysql-pvc
+  namespace: sistema-inventarios
+  labels:
+    app: proveedores-mysql
+    tier: datos
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: proveedores-mysql
+  namespace: sistema-inventarios
+  labels:
+    app: proveedores-mysql
+    tier: datos
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: proveedores-mysql
+  template:
+    metadata:
+      labels:
+        app: proveedores-mysql
+        tier: datos
+        app.kubernetes.io/part-of: sistema-inventarios
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:8.4
+          imagePullPolicy: IfNotPresent
+          args:
+            - "--innodb-buffer-pool-size=32M"
+            - "--performance-schema=OFF"
+            - "--max-connections=100"
+          ports:
+            - name: mysql
+              containerPort: 3306
+          envFrom:
+            - configMapRef:
+                name: proveedores-mysql-config
+            - secretRef:
+                name: proveedores-mysql-secret
+          volumeMounts:
+            - name: mysql-data
+              mountPath: /var/lib/mysql
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "1000m"
+              memory: "512Mi"
+          startupProbe:
+            exec:
+              command:
+                - bash
+                - -c
+                - MYSQL_PWD="$MYSQL_PASSWORD" mysqladmin ping -h 127.0.0.1 -u "$MYSQL_USER" --silent
+            periodSeconds: 5
+            timeoutSeconds: 10
+            failureThreshold: 36
+          livenessProbe:
+            exec:
+              command:
+                - bash
+                - -c
+                - MYSQL_PWD="$MYSQL_PASSWORD" mysqladmin ping -h 127.0.0.1 -u "$MYSQL_USER" --silent
+            periodSeconds: 20
+            timeoutSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            exec:
+              command:
+                - bash
+                - -c
+                - MYSQL_PWD="$MYSQL_PASSWORD" mysqladmin ping -h 127.0.0.1 -u "$MYSQL_USER" --silent
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+      volumes:
+        - name: mysql-data
+          persistentVolumeClaim:
+            claimName: proveedores-mysql-pvc
+---
+# ==============================================================================
+# Base de Datos MySQL 8.4 exclusiva de MS-Inventario (Database-per-Service)
+# ==============================================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: inventario-mysql-config
+  namespace: sistema-inventarios
+  labels:
+    app: inventario-mysql
+    tier: datos
+    app.kubernetes.io/part-of: sistema-inventarios
+data:
+  MYSQL_DATABASE: "ms_inventario"
+  MYSQL_USER: "ms_inventario"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: inventario-mysql-secret
+  namespace: sistema-inventarios
+  labels:
+    app: inventario-mysql
+    tier: datos
+    app.kubernetes.io/part-of: sistema-inventarios
+type: Opaque
+stringData:
+  MYSQL_PASSWORD: "inventario_secret_2026"
+  MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: inventario-mysql-pvc
+  namespace: sistema-inventarios
+  labels:
+    app: inventario-mysql
+    tier: datos
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inventario-mysql
+  namespace: sistema-inventarios
+  labels:
+    app: inventario-mysql
+    tier: datos
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: inventario-mysql
+  template:
+    metadata:
+      labels:
+        app: inventario-mysql
+        tier: datos
+        app.kubernetes.io/part-of: sistema-inventarios
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:8.4
+          imagePullPolicy: IfNotPresent
+          args:
+            - "--innodb-buffer-pool-size=32M"
+            - "--performance-schema=OFF"
+            - "--max-connections=50"
+          ports:
+            - name: mysql
+              containerPort: 3306
+          envFrom:
+            - configMapRef:
+                name: inventario-mysql-config
+            - secretRef:
+                name: inventario-mysql-secret
+          volumeMounts:
+            - name: mysql-data
+              mountPath: /var/lib/mysql
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "1000m"
+              memory: "512Mi"
+          startupProbe:
+            exec:
+              command:
+                - bash
+                - -c
+                - MYSQL_PWD="$MYSQL_PASSWORD" mysqladmin ping -h 127.0.0.1 -u "$MYSQL_USER" --silent
+            periodSeconds: 5
+            timeoutSeconds: 10
+            failureThreshold: 36
+          livenessProbe:
+            exec:
+              command:
+                - bash
+                - -c
+                - MYSQL_PWD="$MYSQL_PASSWORD" mysqladmin ping -h 127.0.0.1 -u "$MYSQL_USER" --silent
+            periodSeconds: 20
+            timeoutSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            exec:
+              command:
+                - bash
+                - -c
+                - MYSQL_PWD="$MYSQL_PASSWORD" mysqladmin ping -h 127.0.0.1 -u "$MYSQL_USER" --silent
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+      volumes:
+        - name: mysql-data
+          persistentVolumeClaim:
+            claimName: inventario-mysql-pvc
+---
+# ==============================================================================
+# Base de Datos MySQL 8.4 exclusiva de MS-Compras (Database-per-Service)
+# ==============================================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: compras-mysql-config
+  namespace: sistema-inventarios
+  labels:
+    app: compras-mysql
+    tier: datos
+    app.kubernetes.io/part-of: sistema-inventarios
+data:
+  MYSQL_DATABASE: "mscompras"
+  MYSQL_USER: "compras_user"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: compras-mysql-secret
+  namespace: sistema-inventarios
+  labels:
+    app: compras-mysql
+    tier: datos
+    app.kubernetes.io/part-of: sistema-inventarios
+type: Opaque
+stringData:
+  MYSQL_PASSWORD: "compras_secret_2026"
+  MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: compras-mysql-pvc
+  namespace: sistema-inventarios
+  labels:
+    app: compras-mysql
+    tier: datos
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: compras-mysql
+  namespace: sistema-inventarios
+  labels:
+    app: compras-mysql
+    tier: datos
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: compras-mysql
+  template:
+    metadata:
+      labels:
+        app: compras-mysql
+        tier: datos
+        app.kubernetes.io/part-of: sistema-inventarios
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:8.4
+          imagePullPolicy: IfNotPresent
+          args:
+            - "--innodb-buffer-pool-size=32M"
+            - "--performance-schema=OFF"
+            - "--max-connections=50"
+          ports:
+            - name: mysql
+              containerPort: 3306
+          envFrom:
+            - configMapRef:
+                name: compras-mysql-config
+            - secretRef:
+                name: compras-mysql-secret
+          volumeMounts:
+            - name: mysql-data
+              mountPath: /var/lib/mysql
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "1000m"
+              memory: "512Mi"
+          startupProbe:
+            exec:
+              command:
+                - bash
+                - -c
+                - MYSQL_PWD="$MYSQL_PASSWORD" mysqladmin ping -h 127.0.0.1 -u "$MYSQL_USER" --silent
+            periodSeconds: 5
+            timeoutSeconds: 10
+            failureThreshold: 36
+          livenessProbe:
+            exec:
+              command:
+                - bash
+                - -c
+                - MYSQL_PWD="$MYSQL_PASSWORD" mysqladmin ping -h 127.0.0.1 -u "$MYSQL_USER" --silent
+            periodSeconds: 20
+            timeoutSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            exec:
+              command:
+                - bash
+                - -c
+                - MYSQL_PWD="$MYSQL_PASSWORD" mysqladmin ping -h 127.0.0.1 -u "$MYSQL_USER" --silent
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+      volumes:
+        - name: mysql-data
+          persistentVolumeClaim:
+            claimName: compras-mysql-pvc
+---
+# ==============================================================================
+# Base de Datos MySQL 8.4 exclusiva de MS-Reportes (Database-per-Service)
+# ==============================================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: reportes-mysql-config
+  namespace: sistema-inventarios
+  labels:
+    app: reportes-mysql
+    tier: datos
+    app.kubernetes.io/part-of: sistema-inventarios
+data:
+  MYSQL_DATABASE: "ms_reportes"
+  MYSQL_USER: "ms_reportes"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: reportes-mysql-secret
+  namespace: sistema-inventarios
+  labels:
+    app: reportes-mysql
+    tier: datos
+    app.kubernetes.io/part-of: sistema-inventarios
+type: Opaque
+stringData:
+  MYSQL_PASSWORD: "reportes_secret_2026"
+  MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: reportes-mysql-pvc
+  namespace: sistema-inventarios
+  labels:
+    app: reportes-mysql
+    tier: datos
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reportes-mysql
+  namespace: sistema-inventarios
+  labels:
+    app: reportes-mysql
+    tier: datos
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: reportes-mysql
+  template:
+    metadata:
+      labels:
+        app: reportes-mysql
+        tier: datos
+        app.kubernetes.io/part-of: sistema-inventarios
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:8.4
+          imagePullPolicy: IfNotPresent
+          args:
+            - "--innodb-buffer-pool-size=32M"
+            - "--performance-schema=OFF"
+            - "--max-connections=50"
+          ports:
+            - name: mysql
+              containerPort: 3306
+          envFrom:
+            - configMapRef:
+                name: reportes-mysql-config
+            - secretRef:
+                name: reportes-mysql-secret
+          volumeMounts:
+            - name: mysql-data
+              mountPath: /var/lib/mysql
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "1000m"
+              memory: "512Mi"
+          startupProbe:
+            exec:
+              command:
+                - bash
+                - -c
+                - MYSQL_PWD="$MYSQL_PASSWORD" mysqladmin ping -h 127.0.0.1 -u "$MYSQL_USER" --silent
+            periodSeconds: 5
+            timeoutSeconds: 10
+            failureThreshold: 36
+          livenessProbe:
+            exec:
+              command:
+                - bash
+                - -c
+                - MYSQL_PWD="$MYSQL_PASSWORD" mysqladmin ping -h 127.0.0.1 -u "$MYSQL_USER" --silent
+            periodSeconds: 20
+            timeoutSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            exec:
+              command:
+                - bash
+                - -c
+                - MYSQL_PWD="$MYSQL_PASSWORD" mysqladmin ping -h 127.0.0.1 -u "$MYSQL_USER" --silent
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+      volumes:
+        - name: mysql-data
+          persistentVolumeClaim:
+            claimName: reportes-mysql-pvc
+---
+# ==============================================================================
+# MS-Productos (Flask + Gunicorn) — 2 replicas + Service ClusterIP (:5000)
+# ==============================================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ms-productos-config
+  namespace: sistema-inventarios
+  labels:
+    app: ms-productos
+    tier: microservicio
+    app.kubernetes.io/part-of: sistema-inventarios
+data:
+  DB_HOST: "productos-mysql"
+  DB_PORT: "3306"
+  DB_NAME: "ms_productos"
+  DB_USER: "ms_productos"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ms-productos
+  namespace: sistema-inventarios
+  labels:
+    app: ms-productos
+    tier: microservicio
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ms-productos
+  template:
+    metadata:
+      labels:
+        app: ms-productos
+        tier: microservicio
+        app.kubernetes.io/part-of: sistema-inventarios
+    spec:
+      containers:
+        - name: ms-productos
+          image: ms-productos:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 5000
+          envFrom:
+            - configMapRef:
+                name: sistema-config
+            - configMapRef:
+                name: ms-productos-config
+            - secretRef:
+                name: sistema-secret
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: productos-mysql-secret
+                  key: MYSQL_PASSWORD
+          resources:
+            requests:
+              cpu: "30m"
+              memory: "64Mi"
+            limits:
+              cpu: "1000m"
+              memory: "384Mi"
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 36
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            periodSeconds: 15
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 2
+---
+# ==============================================================================
+# MS-Proveedores (Node.js / Express) — 2 replicas + Service ClusterIP (:3001)
+# ==============================================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ms-proveedores-config
+  namespace: sistema-inventarios
+  labels:
+    app: ms-proveedores
+    tier: microservicio
+    app.kubernetes.io/part-of: sistema-inventarios
+data:
+  PORT: "3001"
+  DB_HOST: "proveedores-mysql"
+  DB_PORT: "3306"
+  DB_NAME: "proveedores"
+  DB_USER: "proveedores_user"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ms-proveedores
+  namespace: sistema-inventarios
+  labels:
+    app: ms-proveedores
+    tier: microservicio
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ms-proveedores
+  template:
+    metadata:
+      labels:
+        app: ms-proveedores
+        tier: microservicio
+        app.kubernetes.io/part-of: sistema-inventarios
+    spec:
+      containers:
+        - name: ms-proveedores
+          image: ms-proveedores:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 3001
+          envFrom:
+            - configMapRef:
+                name: sistema-config
+            - configMapRef:
+                name: ms-proveedores-config
+            - secretRef:
+                name: sistema-secret
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: proveedores-mysql-secret
+                  key: MYSQL_PASSWORD
+          resources:
+            requests:
+              cpu: "30m"
+              memory: "64Mi"
+            limits:
+              cpu: "1000m"
+              memory: "384Mi"
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 3001
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 36
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3001
+            periodSeconds: 15
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 3001
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+---
+# ==============================================================================
+# MS-Inventario (API Flask 2 replicas + Worker Consumidor RabbitMQ 1 replica)
+# ==============================================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ms-inventario-config
+  namespace: sistema-inventarios
+  labels:
+    app: ms-inventario
+    tier: microservicio
+    app.kubernetes.io/part-of: sistema-inventarios
+data:
+  DB_HOST: "inventario-mysql"
+  DB_PORT: "3306"
+  DB_NAME: "ms_inventario"
+  DB_USER: "ms_inventario"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ms-inventario
+  namespace: sistema-inventarios
+  labels:
+    app: ms-inventario
+    tier: microservicio
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ms-inventario
+  template:
+    metadata:
+      labels:
+        app: ms-inventario
+        tier: microservicio
+        app.kubernetes.io/part-of: sistema-inventarios
+    spec:
+      containers:
+        - name: ms-inventario
+          image: ms-inventario:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 5000
+          envFrom:
+            - configMapRef:
+                name: sistema-config
+            - configMapRef:
+                name: ms-inventario-config
+            - secretRef:
+                name: sistema-secret
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: inventario-mysql-secret
+                  key: MYSQL_PASSWORD
+          resources:
+            requests:
+              cpu: "30m"
+              memory: "64Mi"
+            limits:
+              cpu: "1000m"
+              memory: "384Mi"
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 36
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            periodSeconds: 15
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 2
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ms-inventario-consumidor
+  namespace: sistema-inventarios
+  labels:
+    app: ms-inventario-consumidor
+    tier: worker
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ms-inventario-consumidor
+  template:
+    metadata:
+      labels:
+        app: ms-inventario-consumidor
+        tier: worker
+        app.kubernetes.io/part-of: sistema-inventarios
+    spec:
+      containers:
+        - name: ms-inventario-consumidor
+          image: ms-inventario:1.0
+          imagePullPolicy: IfNotPresent
+          args: ["python", "-m", "app.consumidor"]
+          envFrom:
+            - configMapRef:
+                name: sistema-config
+            - configMapRef:
+                name: ms-inventario-config
+            - secretRef:
+                name: sistema-secret
+          env:
+            - name: MIGRAR_BASE
+              value: "0"
+            - name: SEMBRAR_DATOS
+              value: "0"
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: inventario-mysql-secret
+                  key: MYSQL_PASSWORD
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "64Mi"
+            limits:
+              cpu: "1000m"
+              memory: "384Mi"
+---
+# ==============================================================================
+# MS-Compras (Flask + Gunicorn) — 2 replicas + Service ClusterIP (:5000)
+# ==============================================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ms-compras-config
+  namespace: sistema-inventarios
+  labels:
+    app: ms-compras
+    tier: microservicio
+    app.kubernetes.io/part-of: sistema-inventarios
+data:
+  PORT: "5000"
+  DB_HOST: "compras-mysql"
+  DB_PORT: "3306"
+  DB_NAME: "mscompras"
+  DB_USER: "compras_user"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ms-compras
+  namespace: sistema-inventarios
+  labels:
+    app: ms-compras
+    tier: microservicio
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ms-compras
+  template:
+    metadata:
+      labels:
+        app: ms-compras
+        tier: microservicio
+        app.kubernetes.io/part-of: sistema-inventarios
+    spec:
+      containers:
+        - name: ms-compras
+          image: ms-compras:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 5000
+          envFrom:
+            - configMapRef:
+                name: sistema-config
+            - configMapRef:
+                name: ms-compras-config
+            - secretRef:
+                name: sistema-secret
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: compras-mysql-secret
+                  key: MYSQL_PASSWORD
+          resources:
+            requests:
+              cpu: "30m"
+              memory: "64Mi"
+            limits:
+              cpu: "1500m"
+              memory: "384Mi"
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 36
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            periodSeconds: 15
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 5000
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+---
+# ==============================================================================
+# MS-Notificaciones (Express + PVC local) — 1 replica (Recreate) + ClusterIP
+# Nota arquitectonica: Con STORAGE_DRIVER=local y PVC ReadWriteOnce debe correr
+# con 1 replica. Con STORAGE_DRIVER=firestore escala horizontalmente (replicas>1).
+# ==============================================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ms-notificaciones-config
+  namespace: sistema-inventarios
+  labels:
+    app: ms-notificaciones
+    tier: microservicio
+    app.kubernetes.io/part-of: sistema-inventarios
+data:
+  PORT: "5006"
+  STORAGE_DRIVER: "local"
+  PUSH_DRIVER: "console"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: ms-notificaciones-secret
+  namespace: sistema-inventarios
+  labels:
+    app: ms-notificaciones
+    tier: microservicio
+    app.kubernetes.io/part-of: sistema-inventarios
+type: Opaque
+stringData:
+  FIREBASE_PROJECT_ID: ""
+  FIREBASE_CLIENT_EMAIL: ""
+  FIREBASE_PRIVATE_KEY: ""
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ms-notificaciones-pvc
+  namespace: sistema-inventarios
+  labels:
+    app: ms-notificaciones
+    tier: microservicio
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 512Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ms-notificaciones
+  namespace: sistema-inventarios
+  labels:
+    app: ms-notificaciones
+    tier: microservicio
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: ms-notificaciones
+  template:
+    metadata:
+      labels:
+        app: ms-notificaciones
+        tier: microservicio
+        app.kubernetes.io/part-of: sistema-inventarios
+    spec:
+      initContainers:
+        - name: preparar-permisos
+          image: ms-notificaciones:1.0
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "mkdir -p /app/.data && chown -R 1000:1000 /app/.data"]
+          securityContext:
+            runAsUser: 0
+          volumeMounts:
+            - name: notificaciones-data
+              mountPath: /app/.data
+      containers:
+        - name: ms-notificaciones
+          image: ms-notificaciones:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 5006
+          envFrom:
+            - configMapRef:
+                name: sistema-config
+            - configMapRef:
+                name: ms-notificaciones-config
+            - secretRef:
+                name: sistema-secret
+            - secretRef:
+                name: ms-notificaciones-secret
+          volumeMounts:
+            - name: notificaciones-data
+              mountPath: /app/.data
+          resources:
+            requests:
+              cpu: "30m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "384Mi"
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 5006
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 24
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5006
+            periodSeconds: 15
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5006
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 2
+      volumes:
+        - name: notificaciones-data
+          persistentVolumeClaim:
+            claimName: ms-notificaciones-pvc
+---
+# ==============================================================================
+# MS-Reportes (API Flask 2 replicas + Worker Consumidor RabbitMQ 1 replica)
+# ==============================================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ms-reportes-config
+  namespace: sistema-inventarios
+  labels:
+    app: ms-reportes
+    tier: microservicio
+    app.kubernetes.io/part-of: sistema-inventarios
+data:
+  PORT: "5000"
+  INICIAR_CONSUMIDOR: "0"
+  DB_HOST: "reportes-mysql"
+  DB_PORT: "3306"
+  DB_NAME: "ms_reportes"
+  DB_USER: "ms_reportes"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ms-reportes
+  namespace: sistema-inventarios
+  labels:
+    app: ms-reportes
+    tier: microservicio
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ms-reportes
+  template:
+    metadata:
+      labels:
+        app: ms-reportes
+        tier: microservicio
+        app.kubernetes.io/part-of: sistema-inventarios
+    spec:
+      containers:
+        - name: ms-reportes
+          image: ms-reportes:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 5000
+          envFrom:
+            - configMapRef:
+                name: sistema-config
+            - configMapRef:
+                name: ms-reportes-config
+            - secretRef:
+                name: sistema-secret
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: reportes-mysql-secret
+                  key: MYSQL_PASSWORD
+          resources:
+            requests:
+              cpu: "30m"
+              memory: "64Mi"
+            limits:
+              cpu: "1000m"
+              memory: "384Mi"
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 36
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            periodSeconds: 15
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 2
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ms-reportes-consumidor
+  namespace: sistema-inventarios
+  labels:
+    app: ms-reportes-consumidor
+    tier: worker
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ms-reportes-consumidor
+  template:
+    metadata:
+      labels:
+        app: ms-reportes-consumidor
+        tier: worker
+        app.kubernetes.io/part-of: sistema-inventarios
+    spec:
+      containers:
+        - name: ms-reportes-consumidor
+          image: ms-reportes:1.0
+          imagePullPolicy: IfNotPresent
+          args: ["python", "consumidor.py"]
+          envFrom:
+            - configMapRef:
+                name: sistema-config
+            - configMapRef:
+                name: ms-reportes-config
+            - secretRef:
+                name: sistema-secret
+          env:
+            - name: MIGRAR_BASE
+              value: "0"
+            - name: SEMBRAR_DATOS
+              value: "0"
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: reportes-mysql-secret
+                  key: MYSQL_PASSWORD
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "64Mi"
+            limits:
+              cpu: "1000m"
+              memory: "384Mi"
+---
+# ==============================================================================
+# API Gateway (Laravel 13 + Apache + Sanctum) — 2 replicas + NodePort (:30081)
+# ==============================================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: api-gateway-config
+  namespace: sistema-inventarios
+  labels:
+    app: api-gateway
+    tier: gateway
+    app.kubernetes.io/part-of: sistema-inventarios
+data:
+  APP_NAME: "Sistema de Inventarios"
+  APP_ENV: "production"
+  APP_DEBUG: "false"
+  APP_URL: "http://localhost"
+  DB_CONNECTION: "mysql"
+  DB_HOST: "gateway-mysql"
+  DB_PORT: "3306"
+  DB_DATABASE: "gateway"
+  DB_USERNAME: "gateway"
+  ADMIN_EMAIL: "admin@inventario.local"
+  ADMIN_NOMBRE: "Administrador"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: api-gateway-secret
+  namespace: sistema-inventarios
+  labels:
+    app: api-gateway
+    tier: gateway
+    app.kubernetes.io/part-of: sistema-inventarios
+type: Opaque
+stringData:
+  APP_KEY: "base64:MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTI="
+  ADMIN_PASSWORD: "Inventario2026"
+  USUARIOS_INICIALES_PASSWORD: "Inventario2026"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-gateway
+  namespace: sistema-inventarios
+  labels:
+    app: api-gateway
+    tier: gateway
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: api-gateway
+  template:
+    metadata:
+      labels:
+        app: api-gateway
+        tier: gateway
+        app.kubernetes.io/part-of: sistema-inventarios
+    spec:
+      containers:
+        - name: api-gateway
+          image: api-gateway:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 80
+          envFrom:
+            - configMapRef:
+                name: sistema-config
+            - configMapRef:
+                name: api-gateway-config
+            - secretRef:
+                name: sistema-secret
+            - secretRef:
+                name: api-gateway-secret
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: gateway-mysql-secret
+                  key: MYSQL_PASSWORD
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "96Mi"
+            limits:
+              cpu: "1000m"
+              memory: "512Mi"
+          startupProbe:
+            httpGet:
+              path: /up
+              port: 80
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 36
+          livenessProbe:
+            httpGet:
+              path: /up
+              port: 80
+            periodSeconds: 15
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /up
+              port: 80
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 2
+---
+# ==============================================================================
+# Front-end (React 19 + Nginx Reverse Proxy) — 2 replicas + NodePort (:30080)
+# Sobrescribe la plantilla de Nginx mediante ConfigMap para usar CoreDNS de K8s
+# en lugar del resolver 127.0.0.11 exclusivo de Docker Compose.
+# ==============================================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: front-end-config
+  namespace: sistema-inventarios
+  labels:
+    app: front-end
+    tier: frontend
+    app.kubernetes.io/part-of: sistema-inventarios
+data:
+  PORT: "80"
+  GATEWAY_URL: "http://api-gateway.sistema-inventarios.svc.cluster.local"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: front-end-nginx-template
+  namespace: sistema-inventarios
+  labels:
+    app: front-end
+    tier: frontend
+    app.kubernetes.io/part-of: sistema-inventarios
+data:
+  default.conf.template: |
+    server {
+        listen 80;
+        server_name _;
+        root /usr/share/nginx/html;
+        index index.html;
+
+        # CoreDNS del clúster Kubernetes (resuelve FQDN del Service api-gateway)
+        resolver kube-dns.kube-system.svc.cluster.local valid=10s ipv6=off;
+        set $gateway ${GATEWAY_URL};
+
+        client_max_body_size 2m;
+        server_tokens off;
+
+        location /api/ {
+            proxy_pass $gateway;
+            proxy_http_version 1.1;
+            proxy_set_header Host $http_host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_connect_timeout 5s;
+            proxy_read_timeout 30s;
+        }
+
+        location = /salud {
+            access_log off;
+            default_type text/plain;
+            return 200 "ok\n";
+        }
+
+        location /assets/ {
+            try_files $uri =404;
+            expires 1y;
+            add_header Cache-Control "public, immutable";
+        }
+
+        location / {
+            try_files $uri $uri/ /index.html;
+            add_header Cache-Control "no-cache";
+        }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: front-end
+  namespace: sistema-inventarios
+  labels:
+    app: front-end
+    tier: frontend
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: front-end
+  template:
+    metadata:
+      labels:
+        app: front-end
+        tier: frontend
+        app.kubernetes.io/part-of: sistema-inventarios
+    spec:
+      containers:
+        - name: front-end
+          image: front-end-inventarios:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 80
+          envFrom:
+            - configMapRef:
+                name: front-end-config
+          volumeMounts:
+            - name: nginx-template
+              mountPath: /etc/nginx/templates/default.conf.template
+              subPath: default.conf.template
+              readOnly: true
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "32Mi"
+            limits:
+              cpu: "500m"
+              memory: "128Mi"
+          startupProbe:
+            httpGet:
+              path: /salud
+              port: 80
+            periodSeconds: 3
+            timeoutSeconds: 3
+            failureThreshold: 15
+          livenessProbe:
+            httpGet:
+              path: /salud
+              port: 80
+            periodSeconds: 15
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /salud
+              port: 80
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 2
+      volumes:
+        - name: nginx-template
+          configMap:
+            name: front-end-nginx-template

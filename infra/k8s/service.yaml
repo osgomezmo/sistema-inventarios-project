@@ -1,0 +1,286 @@
+# ==============================================================================
+# Sistema de Gestion de Inventarios — Manifiesto de Servicios (service.yaml)
+# ==============================================================================
+# Contiene los 15 Services del namespace `sistema-inventarios`:
+#   - 2 Services NodePort en el borde: front-end (:30080) y api-gateway (:30081)
+#   - 13 Services ClusterIP internos: 6 microservicios, 6 MySQL 8.4 y RabbitMQ 4
+#
+# Aplicacion:
+#   kubectl apply -f infra/k8s/deployment.yaml
+#   kubectl apply -f infra/k8s/service.yaml
+# ==============================================================================
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: rabbitmq
+  namespace: sistema-inventarios
+  labels:
+    app: rabbitmq
+    tier: mensajeria
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  type: ClusterIP
+  selector:
+    app: rabbitmq
+  ports:
+    - name: amqp
+      port: 5672
+      targetPort: 5672
+    - name: management
+      port: 15672
+      targetPort: 15672
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway-mysql
+  namespace: sistema-inventarios
+  labels:
+    app: gateway-mysql
+    tier: datos
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  type: ClusterIP
+  selector:
+    app: gateway-mysql
+  ports:
+    - name: mysql
+      port: 3306
+      targetPort: 3306
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: productos-mysql
+  namespace: sistema-inventarios
+  labels:
+    app: productos-mysql
+    tier: datos
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  type: ClusterIP
+  selector:
+    app: productos-mysql
+  ports:
+    - name: mysql
+      port: 3306
+      targetPort: 3306
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: proveedores-mysql
+  namespace: sistema-inventarios
+  labels:
+    app: proveedores-mysql
+    tier: datos
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  type: ClusterIP
+  selector:
+    app: proveedores-mysql
+  ports:
+    - name: mysql
+      port: 3306
+      targetPort: 3306
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: inventario-mysql
+  namespace: sistema-inventarios
+  labels:
+    app: inventario-mysql
+    tier: datos
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  type: ClusterIP
+  selector:
+    app: inventario-mysql
+  ports:
+    - name: mysql
+      port: 3306
+      targetPort: 3306
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: compras-mysql
+  namespace: sistema-inventarios
+  labels:
+    app: compras-mysql
+    tier: datos
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  type: ClusterIP
+  selector:
+    app: compras-mysql
+  ports:
+    - name: mysql
+      port: 3306
+      targetPort: 3306
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: reportes-mysql
+  namespace: sistema-inventarios
+  labels:
+    app: reportes-mysql
+    tier: datos
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  type: ClusterIP
+  selector:
+    app: reportes-mysql
+  ports:
+    - name: mysql
+      port: 3306
+      targetPort: 3306
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ms-productos
+  namespace: sistema-inventarios
+  labels:
+    app: ms-productos
+    tier: microservicio
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  type: ClusterIP
+  selector:
+    app: ms-productos
+  ports:
+    - name: http
+      port: 5000
+      targetPort: 5000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ms-proveedores
+  namespace: sistema-inventarios
+  labels:
+    app: ms-proveedores
+    tier: microservicio
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  type: ClusterIP
+  selector:
+    app: ms-proveedores
+  ports:
+    - name: http
+      port: 3001
+      targetPort: 3001
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ms-inventario
+  namespace: sistema-inventarios
+  labels:
+    app: ms-inventario
+    tier: microservicio
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  type: ClusterIP
+  selector:
+    app: ms-inventario
+  ports:
+    - name: http
+      port: 5000
+      targetPort: 5000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ms-compras
+  namespace: sistema-inventarios
+  labels:
+    app: ms-compras
+    tier: microservicio
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  type: ClusterIP
+  selector:
+    app: ms-compras
+  ports:
+    - name: http
+      port: 5000
+      targetPort: 5000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ms-notificaciones
+  namespace: sistema-inventarios
+  labels:
+    app: ms-notificaciones
+    tier: microservicio
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  type: ClusterIP
+  selector:
+    app: ms-notificaciones
+  ports:
+    - name: http
+      port: 5006
+      targetPort: 5006
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ms-reportes
+  namespace: sistema-inventarios
+  labels:
+    app: ms-reportes
+    tier: microservicio
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  type: ClusterIP
+  selector:
+    app: ms-reportes
+  ports:
+    - name: http
+      port: 5000
+      targetPort: 5000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-gateway
+  namespace: sistema-inventarios
+  labels:
+    app: api-gateway
+    tier: gateway
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  type: NodePort
+  selector:
+    app: api-gateway
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80
+      nodePort: 30081
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: front-end
+  namespace: sistema-inventarios
+  labels:
+    app: front-end
+    tier: frontend
+    app.kubernetes.io/part-of: sistema-inventarios
+spec:
+  type: NodePort
+  selector:
+    app: front-end
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80
+      nodePort: 30080

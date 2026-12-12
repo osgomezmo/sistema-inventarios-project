@@ -21,3 +21,7 @@ docs/Guia_estudio_completa_herramientas_arquitectura.md
 /PRODUCT.md
 /DESIGN.md
 .env
+
+# Material de clase y enunciado de laboratorio de Kubernetes (no se versionan)
+k8s.md
+laboratorio_kubernetes_sin_rubrica.md
