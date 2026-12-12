@@ -1,0 +1,20 @@
+=== MID-RUN 2026-12-11T02:18:05-05:00 ===
+CONTAINER ID   NAME                       CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O         PIDS
+45052b4a2bdd   ms-compras-app             37.96%    79.82MiB / 6.931GiB   1.12%     129MB / 120MB     40.8MB / 48.1MB   11
+5f630e777470   ms-compras-mysql           23.20%    53.71MiB / 6.931GiB   0.76%     70.8MB / 103MB    134MB / 365MB     45
+c032f7449eff   ms-proveedores-app         0.00%     165.6MiB / 6.931GiB   2.33%     307MB / 281MB     5.52MB / 4.12MB   11
+3383f9862c1f   ms-proveedores-mysql       0.54%     201MiB / 6.931GiB     2.83%     109MB / 215MB     170MB / 4.53GB    45
+487afa2d79c1   rabbitmq-inventario        0.10%     149.9MiB / 6.931GiB   2.11%     56.4MB / 57.8MB   65.2MB / 434MB    37
+da400e58bdfa   ms-inventario-consumidor   0.01%     33.52MiB / 6.931GiB   0.47%     184kB / 88.1kB    77.8kB / 0B       1
+d96b64944c0e   ms-reportes-consumidor     0.01%     39.32MiB / 6.931GiB   0.55%     141MB / 138MB     963kB / 0B        1
+05144772a313   ms-notificaciones-app      0.00%     96.82MiB / 6.931GiB   1.36%     59.5MB / 58.4MB   54.1MB / 1.15GB   11
+=== POST-RUN 2026-12-11T02:20:30-05:00 ===
+CONTAINER ID   NAME                       CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O         PIDS
+45052b4a2bdd   ms-compras-app             0.03%     78.63MiB / 6.931GiB   1.11%     267MB / 242MB     41.1MB / 48.1MB   11
+5f630e777470   ms-compras-mysql           1.06%     53.09MiB / 6.931GiB   0.75%     146MB / 219MB     134MB / 365MB     45
+c032f7449eff   ms-proveedores-app         0.00%     165.6MiB / 6.931GiB   2.33%     307MB / 281MB     5.52MB / 4.12MB   11
+3383f9862c1f   ms-proveedores-mysql       0.97%     201MiB / 6.931GiB     2.83%     109MB / 215MB     170MB / 4.53GB    45
+487afa2d79c1   rabbitmq-inventario        0.21%     150.4MiB / 6.931GiB   2.12%     56.4MB / 57.8MB   65.2MB / 434MB    37
+da400e58bdfa   ms-inventario-consumidor   0.00%     33.52MiB / 6.931GiB   0.47%     185kB / 88.8kB    77.8kB / 0B       1
+d96b64944c0e   ms-reportes-consumidor     0.02%     39.32MiB / 6.931GiB   0.55%     141MB / 138MB     963kB / 0B        1
+05144772a313   ms-notificaciones-app      0.00%     97.08MiB / 6.931GiB   1.37%     59.5MB / 58.4MB   54.1MB / 1.15GB   11

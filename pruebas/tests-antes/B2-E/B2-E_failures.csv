@@ -1,0 +1,2 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,B2 GET /api/productos?q=,HTTPError('500 Server Error: Internal Server Error for url: B2 GET /api/productos?q='),366,2026-12-11T05:03:05Z,2026-12-11T05:03:41Z

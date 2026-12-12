@@ -1,0 +1,2 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,C2 GET /api/reportes/valorizacion [JSON],HTTPError('500 Server Error: Internal Server Error for url: C2 GET /api/reportes/valorizacion [JSON]'),91,2026-12-11T03:23:40Z,2026-12-11T03:23:46Z

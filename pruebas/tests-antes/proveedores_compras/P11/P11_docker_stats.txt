@@ -1,0 +1,27 @@
+=== MID-RUN 2026-12-11T02:26:05-05:00 ===
+CONTAINER ID   NAME                       CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O         PIDS
+45052b4a2bdd   ms-compras-app             13.14%    81.76MiB / 6.931GiB   1.15%     302MB / 281MB     41.1MB / 48.1MB   11
+5f630e777470   ms-compras-mysql           6.40%     73.19MiB / 6.931GiB   1.03%     162MB / 245MB     138MB / 724MB     45
+c032f7449eff   ms-proveedores-app         0.94%     162.8MiB / 6.931GiB   2.29%     310MB / 283MB     5.52MB / 4.12MB   11
+3383f9862c1f   ms-proveedores-mysql       6.11%     202MiB / 6.931GiB     2.85%     110MB / 217MB     170MB / 4.53GB    45
+487afa2d79c1   rabbitmq-inventario        7.73%     152.3MiB / 6.931GiB   2.15%     61.6MB / 63.1MB   65.2MB / 475MB    37
+da400e58bdfa   ms-inventario-consumidor   0.01%     33.52MiB / 6.931GiB   0.47%     189kB / 90.5kB    77.8kB / 0B       1
+d96b64944c0e   ms-reportes-consumidor     21.72%    39.45MiB / 6.931GiB   0.56%     154MB / 150MB     963kB / 0B        1
+05144772a313   ms-notificaciones-app      0.00%     96.82MiB / 6.931GiB   1.36%     59.5MB / 58.4MB   54.1MB / 1.15GB   11
+=== POST-RUN 2026-12-11T02:30:58-05:00 ===
+CONTAINER ID   NAME                       CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O         PIDS
+45052b4a2bdd   ms-compras-app             0.03%     81.28MiB / 6.931GiB   1.15%     334MB / 317MB     41.1MB / 48.1MB   11
+5f630e777470   ms-compras-mysql           0.87%     78.89MiB / 6.931GiB   1.11%     176MB / 269MB     138MB / 1.1GB     45
+c032f7449eff   ms-proveedores-app         0.00%     162.2MiB / 6.931GiB   2.29%     313MB / 285MB     5.52MB / 4.12MB   11
+3383f9862c1f   ms-proveedores-mysql       5.55%     202MiB / 6.931GiB     2.85%     111MB / 219MB     170MB / 4.53GB    45
+487afa2d79c1   rabbitmq-inventario        0.40%     152.1MiB / 6.931GiB   2.14%     66.2MB / 67.9MB   65.2MB / 510MB    37
+da400e58bdfa   ms-inventario-consumidor   0.00%     33.52MiB / 6.931GiB   0.47%     191kB / 91.9kB    77.8kB / 0B       1
+d96b64944c0e   ms-reportes-consumidor     0.01%     39.44MiB / 6.931GiB   0.56%     165MB / 160MB     963kB / 0B        1
+05144772a313   ms-notificaciones-app      0.00%     96.82MiB / 6.931GiB   1.36%     59.5MB / 58.4MB   54.1MB / 1.15GB   11
+=== RABBITMQ QUEUES 2026-12-11T02:31:00-05:00 ===
+q.inventario              msgs=0 ready=0 unack=0 consumers=1
+q.inventario.errores      msgs=0 ready=0 unack=0 consumers=0
+q.notificaciones          msgs=0 ready=0 unack=0 consumers=1
+q.notificaciones.errores  msgs=0 ready=0 unack=0 consumers=0
+q.reportes                msgs=0 ready=0 unack=0 consumers=1
+q.reportes.errores        msgs=0 ready=0 unack=0 consumers=0

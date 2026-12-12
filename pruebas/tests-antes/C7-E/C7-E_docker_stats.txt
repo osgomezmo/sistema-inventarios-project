@@ -1,0 +1,38 @@
+=== MID-RUN SNAPSHOT (+75s) 2026-12-10T23:29:58-05:00 ===
+NAME                       CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           PIDS
+front-end-app              0.00%     7.691MiB / 6.931GiB   0.11%     18.2kB / 1.35kB   9
+api-gateway-app            59.56%    190.8MiB / 6.931GiB   2.69%     1.69GB / 1.34GB   71
+ms-inventario-consumidor   0.00%     33.57MiB / 6.931GiB   0.47%     83.6kB / 38kB     1
+ms-reportes-consumidor     0.01%     39.32MiB / 6.931GiB   0.55%     11.9MB / 11.6MB   1
+ms-inventario-app          0.02%     42.02MiB / 6.931GiB   0.59%     21.3MB / 19.8MB   3
+ms-compras-app             0.03%     72.77MiB / 6.931GiB   1.03%     84.6kB / 71.8kB   5
+ms-reportes-app            0.02%     60.92MiB / 6.931GiB   0.86%     3.6GB / 1.29GB    3
+ms-notificaciones-app      3.05%     71.54MiB / 6.931GiB   1.01%     40.8MB / 40.7MB   11
+ms-proveedores-app         0.00%     23.6MiB / 6.931GiB    0.33%     30.8kB / 23.7kB   11
+ms-productos-app           0.01%     36.26MiB / 6.931GiB   0.51%     950MB / 1.6GB     3
+rabbitmq-inventario        0.13%     141.8MiB / 6.931GiB   2.00%     4.84MB / 4.97MB   37
+ms-compras-mysql           0.57%     215.7MiB / 6.931GiB   3.04%     96kB / 63.4kB     45
+ms-productos-mysql         0.55%     186.8MiB / 6.931GiB   2.63%     398MB / 884MB     36
+db_reportes                0.57%     192.7MiB / 6.931GiB   2.71%     232MB / 2.38GB    36
+api-gateway-mysql          6.77%     246.8MiB / 6.931GiB   3.48%     221MB / 581MB     42
+ms-inventario-mysql        5.61%     189.4MiB / 6.931GiB   2.67%     12MB / 14.8MB     36
+ms-proveedores-mysql       0.44%     186.1MiB / 6.931GiB   2.62%     43.6kB / 11kB     36
+=== POST-RUN SNAPSHOT 2026-12-10T23:33:50-05:00 ===
+NAME                       CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           PIDS
+front-end-app              0.00%     7.691MiB / 6.931GiB   0.11%     18.2kB / 1.35kB   9
+api-gateway-app            0.59%     405.9MiB / 6.931GiB   5.72%     1.88GB / 1.43GB   150
+ms-inventario-consumidor   0.00%     33.57MiB / 6.931GiB   0.47%     85.8kB / 39.1kB   1
+ms-reportes-consumidor     0.01%     39.32MiB / 6.931GiB   0.55%     11.9MB / 11.6MB   1
+ms-inventario-app          0.01%     42.02MiB / 6.931GiB   0.59%     21.3MB / 19.8MB   3
+ms-compras-app             0.03%     72.77MiB / 6.931GiB   1.03%     84.6kB / 71.8kB   5
+ms-reportes-app            0.01%     60.92MiB / 6.931GiB   0.86%     3.6GB / 1.29GB    3
+ms-notificaciones-app      0.00%     72.53MiB / 6.931GiB   1.02%     59.4MB / 58.3MB   11
+ms-proveedores-app         0.00%     23.6MiB / 6.931GiB    0.33%     30.8kB / 23.7kB   11
+ms-productos-app           0.02%     36.26MiB / 6.931GiB   0.51%     950MB / 1.6GB     3
+rabbitmq-inventario        0.28%     141.8MiB / 6.931GiB   2.00%     4.85MB / 4.98MB   37
+ms-compras-mysql           5.81%     216.3MiB / 6.931GiB   3.05%     96kB / 63.4kB     45
+ms-productos-mysql         0.79%     186.8MiB / 6.931GiB   2.63%     398MB / 884MB     36
+db_reportes                4.05%     195.5MiB / 6.931GiB   2.75%     232MB / 2.38GB    37
+api-gateway-mysql          5.41%     246.3MiB / 6.931GiB   3.47%     274MB / 729MB     42
+ms-inventario-mysql        0.73%     188MiB / 6.931GiB     2.65%     12MB / 14.8MB     36
+ms-proveedores-mysql       0.70%     186.1MiB / 6.931GiB   2.62%     43.6kB / 11kB     36
